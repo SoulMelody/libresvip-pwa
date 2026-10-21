@@ -1,5 +1,4 @@
-import libresvipWheel from "../assets/libresvip-2.8.0-py3-none-any.whl";
-import pycryptodomexWheel from "../assets/pycryptodomex-3.23.0-cp37-abi3-pyemscripten_2026_0_wasm32.whl";
+import libresvipWheel from "../assets/libresvip-2.9.2-py3-none-any.whl";
 import wanakanaWheel from "../assets/wanakana_python-1.2.2-py3-none-any.whl";
 import type {
   ConversionEvent,
@@ -39,18 +38,14 @@ declare global {
   function loadPyodide(options: LoadPyodideOptions): Promise<PyodideApi>;
 }
 
-const PYODIDE_INDEX_URL = "https://testingcf.jsdelivr.net/pyodide/v314.0.2/full/";
+const PYODIDE_INDEX_URL = "https://testingcf.jsdelivr.net/pyodide/v314.0.7/full/";
 const PYODIDE_MODULE_URL = `${PYODIDE_INDEX_URL}pyodide.mjs`;
 const WORKER_ORIGIN = typeof location !== "undefined" ? location.origin : "http://localhost:5173";
 const WHEEL_STAGE_DIR = "/tmp/libresvip-pwa/wheels";
 const WHEELS = [
   {
-    fileName: "libresvip-2.8.0-py3-none-any.whl",
+    fileName: "libresvip-2.9.2-py3-none-any.whl",
     url: sameOriginUrl(libresvipWheel, WORKER_ORIGIN),
-  },
-  {
-    fileName: "pycryptodomex-3.23.0-cp37-abi3-pyemscripten_2026_0_wasm32.whl",
-    url: sameOriginUrl(pycryptodomexWheel, WORKER_ORIGIN),
   },
   {
     fileName: "wanakana_python-1.2.2-py3-none-any.whl",
@@ -107,11 +102,11 @@ async function initializePyodide(): Promise<PyodideApi> {
     loadPyodide: (options: LoadPyodideOptions) => Promise<PyodideApi>;
   };
   const pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX_URL });
-  await pyodide.loadPackage(["micropip", "lxml", "ujson"]);
+  await pyodide.loadPackage(["micropip", "lxml", "minijinja", "ujson", "yaml-rs", "zipctl"]);
   const wheelUris = await stageWheelAssets(pyodide);
   await pyodide.runPythonAsync(`
 import micropip
-await micropip.install(${JSON.stringify([...wheelUris, "pyzipper", "yaml-rs"])}, keep_going=True)
+await micropip.install(${JSON.stringify([...wheelUris])}, keep_going=True)
 `);
   return pyodide;
 }
