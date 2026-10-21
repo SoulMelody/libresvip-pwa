@@ -102,11 +102,11 @@ async function initializePyodide(): Promise<PyodideApi> {
     loadPyodide: (options: LoadPyodideOptions) => Promise<PyodideApi>;
   };
   const pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX_URL });
-  await pyodide.loadPackage(["micropip", "lxml", "minijinja", "ujson", "yaml-rs", "zipctl"]);
+  await pyodide.loadPackage(["micropip", "lxml", "ujson"]);
   const wheelUris = await stageWheelAssets(pyodide);
   await pyodide.runPythonAsync(`
 import micropip
-await micropip.install(${JSON.stringify([...wheelUris])}, keep_going=True)
+await micropip.install(${JSON.stringify([...wheelUris, "minijinja", "yaml-rs", "zipctl"])}, keep_going=True)
 `);
   return pyodide;
 }
