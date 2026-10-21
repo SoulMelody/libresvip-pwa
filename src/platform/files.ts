@@ -29,6 +29,16 @@ export function extensionOf(fileName: string): string {
   return lastSegment.slice(dotIndex + 1).toLowerCase();
 }
 
+function normalizeSuffix(suffix: string): string {
+  return suffix.trim().replace(/^\.+/, "").toLowerCase();
+}
+
+function pluginSuffixes(info: PluginMetadata): string[] {
+  return info.suffixes.flatMap((suffix) =>
+    suffix.split(",").map(normalizeSuffix).filter(Boolean),
+  );
+}
+
 export function createBrowserConversionTasks(
   files: File[],
   inputPluginInfos: Record<string, PluginMetadata>,
@@ -45,7 +55,7 @@ export function createBrowserConversionTasks(
     const ext = extensionOf(file.name);
     const detectedInputFormat =
       Object.values(inputPluginInfos).find((info) =>
-        info.suffixes.some((suffix) => suffix.toLowerCase() === ext),
+        pluginSuffixes(info).includes(ext),
       )?.identifier ?? currentInputFormat;
 
     if (!detectedInputFormat) {

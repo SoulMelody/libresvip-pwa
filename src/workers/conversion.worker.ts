@@ -195,7 +195,12 @@ def serialize_plugin(identifier, plugin, category):
     "author": translator.gettext(plugin.info.author) if plugin.info.author else "",
     "website": plugin.info.website or "",
     "fileFormat": translator.gettext(plugin.info.file_format) if hasattr(plugin.info, "file_format") else translator.gettext(plugin.info.name),
-    "suffixes": list(getattr(plugin.info, "suffixes", None) or [getattr(plugin.info, "suffix", "")]),
+    "suffixes": [
+        part.strip().removeprefix(".")
+        for raw in (getattr(plugin.info, "suffixes", None) or [getattr(plugin.info, "suffix", "")])
+        for part in str(raw).split(",")
+        if part.strip().removeprefix(".")
+    ],
     "iconBase64": getattr(plugin.info, "icon_base64", None) or "",
     "jsonSchema": json_schema,
     "uiSchema": ui_schema,

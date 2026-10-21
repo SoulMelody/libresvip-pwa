@@ -57,6 +57,24 @@ describe("platform file helpers", () => {
     ]);
   });
 
+  it("detects an alias suffix declared by the same plugin", () => {
+    const file = new File(["a"], "xxx.sk");
+    const plugins = {
+      dv: {
+        ...inputPlugins.ust,
+        identifier: "dv",
+        fileFormat: "DeepVocal",
+        suffixes: ["dv, sk"],
+      },
+    };
+
+    const result = createBrowserConversionTasks([file], plugins, null);
+
+    expect(result.tasks).toHaveLength(1);
+    expect(result.tasks[0].inputFormat).toBe("dv");
+    expect(result.rejections).toEqual([]);
+  });
+
   it("uses the selected input format when extension detection fails", () => {
     const file = new File(["a"], "project.bin");
     const result = createBrowserConversionTasks([file], inputPlugins, "ust");

@@ -220,8 +220,9 @@ export default function App() {
 
   const handlePickFiles = async () => {
     const accept = inputPluginList
-      .flatMap((plugin) => plugin.suffixes)
-      .map((suffix) => `.${suffix}`)
+      .flatMap((plugin) => plugin.suffixes.flatMap((suffix) => suffix.split(",")))
+      .map((suffix) => `.${suffix.trim().replace(/^\.+/, "")}`)
+      .filter((suffix) => suffix !== ".")
       .join(",");
     handleFiles(await pickFiles(accept));
   };
@@ -430,7 +431,10 @@ export default function App() {
                       <Chip
                         size="small"
                         icon={<DocumentRegular />}
-                        label={`${activePlugin.fileFormat} (${activePlugin.suffixes.map((suffix) => `*.${suffix}`).join(", ")})`}
+                        label={`${activePlugin.fileFormat} (${activePlugin.suffixes
+                          .flatMap((suffix) => suffix.split(","))
+                          .map((suffix) => `*.${suffix.trim().replace(/^\.+/, "")}`)
+                          .join(", ")})`}
                       />
                     )}
                   </Stack>
@@ -667,7 +671,10 @@ export default function App() {
               <MenuItem key={plugin.identifier} value={plugin.identifier}>
                 {plugin.fileFormat || plugin.name || plugin.identifier}{" "}
                 {plugin.suffixes.length > 0 &&
-                  `(${plugin.suffixes.map((suffix) => `*.${suffix}`).join(", ")})`}
+                  `(${plugin.suffixes
+                    .flatMap((suffix) => suffix.split(","))
+                    .map((suffix) => `*.${suffix.trim().replace(/^\.+/, "")}`)
+                    .join(", ")})`}
               </MenuItem>
             ))}
           </Select>
