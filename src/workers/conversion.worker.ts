@@ -1,3 +1,4 @@
+import cbor2Wheel from "../assets/cbor2-6.2.0.post2-cp314-cp314-pyemscripten_2026_0_wasm32.whl";
 import libresvipWheel from "../assets/libresvip-2.9.2-py3-none-any.whl";
 import wanakanaWheel from "../assets/wanakana_python-1.2.2-py3-none-any.whl";
 import type {
@@ -43,6 +44,10 @@ const PYODIDE_MODULE_URL = `${PYODIDE_INDEX_URL}pyodide.mjs`;
 const WORKER_ORIGIN = typeof location !== "undefined" ? location.origin : "http://localhost:5173";
 const WHEEL_STAGE_DIR = "/tmp/libresvip-pwa/wheels";
 const WHEELS = [
+  {
+    fileName: "cbor2-6.2.0.post2-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+    url: sameOriginUrl(cbor2Wheel, WORKER_ORIGIN),
+  },
   {
     fileName: "libresvip-2.9.2-py3-none-any.whl",
     url: sameOriginUrl(libresvipWheel, WORKER_ORIGIN),
